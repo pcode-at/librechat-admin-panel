@@ -17,6 +17,7 @@ import {
   requireAnyCapability,
   requireAllSectionCapabilities,
 } from './capabilities';
+import { sanitizeEnvPlaceholders, restoreEnvPlaceholders } from './utils/envPlaceholder';
 import { BASE_CONFIG_PRINCIPAL_ID } from './constants';
 import { safeFieldPath } from './utils/validation';
 import { flattenObject } from '@/utils/format';
@@ -589,7 +590,9 @@ export const parseImportedYaml = createServerFn({ method: 'POST' })
       };
     }
 
-    const result = configSchema.safeParse(rawConfig);
+    const { sanitized, placeholders } = sanitizeEnvPlaceholders(rawConfig as t.ConfigValue);
+
+    const result = configSchema.safeParse(sanitized);
 
     if (!result.success) {
       return {
@@ -607,13 +610,18 @@ export const parseImportedYaml = createServerFn({ method: 'POST' })
 
     try {
       const appConfig = await AppService({ config: result.data });
-      return { success: true, error: undefined, validationErrors: undefined, appConfig };
+      return {
+        success: true,
+        error: undefined,
+        validationErrors: undefined,
+        appConfig: restoreEnvPlaceholders(appConfig as t.ConfigValue, placeholders),
+      };
     } catch (appServiceError) {
       console.warn(
         'AppService failed for imported config, falling back to raw config:',
         appServiceError instanceof Error ? appServiceError.message : appServiceError,
       );
-      const fallbackConfig = result.data;
+      const fallbackConfig = restoreEnvPlaceholders(result.data as t.ConfigValue, placeholders);
       return {
         success: true,
         error: undefined,
