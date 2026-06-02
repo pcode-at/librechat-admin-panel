@@ -34,6 +34,7 @@ import { ConfirmSaveDialog } from './ConfirmSaveDialog';
 import { StickyActionBar } from '@/components/shared';
 import { ConfigTabContent } from './ConfigTabContent';
 import { ImportYamlDialog } from './ImportYamlDialog';
+import { YamlEditorDialog } from './YamlEditorDialog';
 import { ContentToolbar } from './ContentToolbar';
 import { mergeIndexedArrayEdits } from './utils';
 import { SystemCapabilities } from '@/constants';
@@ -178,6 +179,7 @@ export function ConfigPage({ initialTab, highlightField, initialScope }: t.Confi
   );
 
   const [importOpen, setImportOpen] = useState(false);
+  const [yamlOpen, setYamlOpen] = useState(false);
   const [importSuccess, setImportSuccess] = useState(false);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(dismissTimer.current), []);
@@ -777,6 +779,7 @@ export function ConfigPage({ initialTab, highlightField, initialScope }: t.Confi
               : undefined
           }
           onImportClick={() => setImportOpen(true)}
+          onYamlClick={() => setYamlOpen(true)}
           showScope={permissions.canView}
           scopeSelection={selectedScope}
           onScopeClick={() => setScopeSelectorOpen(true)}
@@ -907,6 +910,15 @@ export function ConfigPage({ initialTab, highlightField, initialScope }: t.Confi
         onImport={handleImport}
         onImportAsProfile={handleImportAsProfile}
       />
+
+      <YamlEditorDialog
+        open={yamlOpen}
+        onClose={() => setYamlOpen(false)}
+        config={baseActiveConfigValues}
+        scopeName={editingScope?.name}
+        canEdit={canManageConfig && !isDirty}
+        onApply={handleImport}
+      />
     </div>
   );
 }
@@ -916,6 +928,7 @@ function HeaderActions({
   importDisabled,
   importTitle,
   onImportClick,
+  onYamlClick,
   showScope,
   scopeSelection,
   onScopeClick,
@@ -924,6 +937,7 @@ function HeaderActions({
   importDisabled: boolean;
   importTitle?: string;
   onImportClick: () => void;
+  onYamlClick: () => void;
   showScope: boolean;
   scopeSelection: t.ScopeSelection;
   onScopeClick: () => void;
@@ -952,6 +966,16 @@ function HeaderActions({
           {localize('com_config_import_yaml')}
         </button>
       )}
+      <button
+        type="button"
+        onClick={onYamlClick}
+        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-(--cui-color-stroke-default) bg-transparent px-3 py-1.5 text-sm text-(--cui-color-text-default) transition-colors hover:bg-(--cui-color-background-hover)"
+      >
+        <span aria-hidden="true">
+          <Icon name="brackets" size="xs" />
+        </span>
+        {localize('com_config_yaml_editor')}
+      </button>
       {showScope && <ScopeTriggerButton currentSelection={scopeSelection} onClick={onScopeClick} />}
     </>
   );

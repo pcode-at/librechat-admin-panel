@@ -233,6 +233,15 @@ export interface ImportYamlDialogProps {
   onImportAsProfile: (appConfig: Record<string, ConfigValue>, scope: ConfigScope) => Promise<void>;
 }
 
+export interface YamlEditorDialogProps {
+  open: boolean;
+  onClose: () => void;
+  config: Record<string, ConfigValue> | null;
+  scopeName?: string;
+  canEdit: boolean;
+  onApply: (appConfig: Record<string, ConfigValue>) => void;
+}
+
 export type ImportTab = 'upload' | 'paste';
 export type ImportStep = 'input' | 'target';
 export type TargetMode = 'base' | 'existing' | 'create';
