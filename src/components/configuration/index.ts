@@ -6,6 +6,7 @@ export { FieldRenderer, SingleFieldRenderer } from './FieldRenderer';
 export { ConfigTabBar } from './ConfigTabBar';
 export { ConfigTabContent } from './ConfigTabContent';
 export { ConfigPage } from './ConfigPage';
+export { ConfigDiffPage } from './ConfigDiffPage';
 export { ImportYamlDialog } from './ImportYamlDialog';
 export { InfoBanner } from './InfoBanner';
 export { getControlType, getEnumOptions, getArrayItemType } from './utils';
