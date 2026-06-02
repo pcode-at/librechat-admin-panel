@@ -11,8 +11,7 @@ function valuesEqual(a: t.ConfigValue, b: t.ConfigValue): boolean {
  * Compares a pasted config against the values currently configured in
  * LibreChat. Configured leaf paths absent from the pasted config become
  * additions (the drift); paths present on both sides with differing values
- * become conflicts. A merged result is only produced when there are no
- * conflicts — otherwise the conflicts must be resolved in the pasted YAML.
+ * become conflicts that must be resolved before a merge can be produced.
  */
 export function computeConfigDrift(
   pasted: Record<string, t.ConfigValue>,
@@ -38,15 +37,30 @@ export function computeConfigDrift(
   conflicts.sort((a, b) => a.path.localeCompare(b.path));
   additions.sort((a, b) => a.path.localeCompare(b.path));
 
-  if (conflicts.length > 0) {
-    return { conflicts, additions, inSyncCount, merged: null };
-  }
+  return { conflicts, additions, inSyncCount };
+}
 
-  const mergedFlat: t.FlatConfigMap = { ...flatPasted };
+/**
+ * Builds the merged config from the pasted config, the drift additions and
+ * the per-conflict resolutions. Returns null while any conflict is still
+ * unresolved — a merge is only valid once every conflict has a chosen side.
+ */
+export function buildMergedConfig(
+  pasted: Record<string, t.ConfigValue>,
+  additions: t.ConfigDriftAddition[],
+  conflicts: t.ConfigDriftConflict[],
+  resolutions: t.ConflictResolutionMap,
+): Record<string, t.ConfigValue> | null {
+  const flat = flattenObject(pasted);
   for (const addition of additions) {
-    mergedFlat[addition.path] = addition.value;
+    flat[addition.path] = addition.value;
   }
-  return { conflicts, additions, inSyncCount, merged: unflattenObject(mergedFlat) };
+  for (const conflict of conflicts) {
+    const choice = resolutions[conflict.path];
+    if (!choice) return null;
+    flat[conflict.path] = choice === 'librechat' ? conflict.configuredValue : conflict.pastedValue;
+  }
+  return unflattenObject(flat);
 }
 
 /**

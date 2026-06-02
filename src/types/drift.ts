@@ -15,10 +15,12 @@ export interface ConfigDriftResult {
   conflicts: ConfigDriftConflict[];
   additions: ConfigDriftAddition[];
   inSyncCount: number;
-  /** Null whenever there are conflicts — a merged result is only produced
-   *  once every conflicting field is resolved in the pasted YAML. */
-  merged: Record<string, ConfigValue> | null;
 }
+
+/** Which side of a conflict the user chose to keep in the merged result. */
+export type ConflictSide = 'yours' | 'librechat';
+
+export type ConflictResolutionMap = Record<string, ConflictSide>;
 
 export interface ParseConfigYamlResult {
   success: boolean;
