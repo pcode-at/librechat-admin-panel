@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 import { Icon } from '@clickhouse/click-ui';
 import { PrincipalType } from 'librechat-data-provider';
-import { getRouteApi, useBlocker, useNavigate } from '@tanstack/react-router';
+import { Link, getRouteApi, useBlocker, useNavigate } from '@tanstack/react-router';
 import { useState, useMemo, useRef, useCallback, useEffect, startTransition } from 'react';
 import { queryOptions, useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import type * as t from '@/types';
@@ -1065,6 +1065,15 @@ function HeaderActions({
 
   const content = (
     <>
+      <Link
+        to="/configuration/diff"
+        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-(--cui-color-stroke-default) bg-transparent px-3 py-1.5 text-sm text-(--cui-color-text-default) no-underline transition-colors hover:bg-(--cui-color-background-hover)"
+      >
+        <span aria-hidden="true">
+          <Icon name="document" size="xs" />
+        </span>
+        {localize('com_config_drift_nav')}
+      </Link>
       {showImport && (
         <button
           type="button"

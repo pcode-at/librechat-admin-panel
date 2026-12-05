@@ -670,6 +670,51 @@ export const parseImportedYaml = createServerFn({ method: 'POST' })
     }
   });
 
+/** Parses and validates a pasted YAML config for the drift comparison tool.
+ *  Returns the *literal* parsed values (not AppService-expanded and without
+ *  Zod defaults injected) so the comparison reflects exactly what the user
+ *  wrote. */
+export const parseConfigYamlFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ yamlContent: z.string() }))
+  .handler(async ({ data }: { data: { yamlContent: string } }): Promise<t.ParseConfigYamlResult> => {
+    let rawConfig: unknown;
+    try {
+      rawConfig = yaml.load(data.yamlContent, { schema: yaml.JSON_SCHEMA });
+    } catch (parseError) {
+      console.error('Failed to parse YAML content for drift comparison:', parseError);
+      return {
+        success: false,
+        error: 'Invalid YAML syntax. Please check the content for syntax errors.',
+        config: null,
+      };
+    }
+
+    if (!rawConfig || typeof rawConfig !== 'object' || Array.isArray(rawConfig)) {
+      return {
+        success: false,
+        error: 'YAML did not produce a valid configuration object',
+        config: null,
+      };
+    }
+
+    const result = configSchema.safeParse(rawConfig);
+    if (!result.success) {
+      return {
+        success: false,
+        error: 'Config validation failed',
+        validationErrors: result.error.errors.map(
+          (e: { path: (string | number)[]; message: string }) => ({
+            path: e.path.join('.'),
+            message: e.message,
+          }),
+        ),
+        config: null,
+      };
+    }
+
+    return { success: true, config: rawConfig as Record<string, t.ConfigValue> };
+  });
+
 function getFieldDefault(schema: t.ZodSchemaLike): { hasDefault: boolean; value: unknown } {
   let current = schema;
   while (current?._def) {
